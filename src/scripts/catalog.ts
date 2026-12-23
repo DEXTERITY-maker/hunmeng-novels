@@ -66,13 +66,16 @@ export async function initCatalog() {
   mobile.addEventListener('change', () => { if (options) options.open = !mobile.matches; });
   const tagSearch = form.querySelector<HTMLInputElement>('#catalog-tag-search')!;
   const tagGroup = form.querySelector<HTMLSelectElement>('#catalog-tag-group')!;
+  const tagAvailability = form.querySelector<HTMLSelectElement>('#catalog-tag-availability')!;
+  const pickerControlIds = ['catalog-tag-search', 'catalog-tag-group', 'catalog-tag-availability'];
   const tagRows = Array.from(form.querySelectorAll<HTMLElement>('[data-tag-label]'));
   const updateTagPicker = () => {
     let shown = 0;
     for (const row of tagRows) {
       const checked = row.querySelector('input:checked') !== null;
       row.hidden = !checked && (!fold(row.dataset.tagLabel!).includes(fold(tagSearch.value)) ||
-        Boolean(tagGroup.value && row.dataset.tagGroup !== tagGroup.value));
+        Boolean(tagGroup.value && row.dataset.tagGroup !== tagGroup.value) ||
+        (tagAvailability.value === 'available' && Number(row.dataset.tagCount) === 0));
       if (!row.hidden) shown++;
     }
     const included = form.querySelectorAll('input[name="include"]:checked').length;
@@ -163,11 +166,11 @@ export async function initCatalog() {
     const onFilter = () => render(true,1,true);
     form.addEventListener('submit',(e)=>{e.preventDefault();onFilter();});
     form.addEventListener('input',(event)=> {
-      if (['catalog-tag-search', 'catalog-tag-group'].includes((event.target as HTMLElement).id)) updateTagPicker();
+      if (pickerControlIds.includes((event.target as HTMLElement).id)) updateTagPicker();
       else onFilter();
     });
     form.addEventListener('change',(event) => {
-      if ((event.target as HTMLElement).id === 'catalog-tag-group') updateTagPicker();
+      if (pickerControlIds.includes((event.target as HTMLElement).id)) updateTagPicker();
       else onFilter();
     });
     // Native controls reset after the event. Re-render in the next task, including collapsed fields.
