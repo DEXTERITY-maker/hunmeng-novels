@@ -52,7 +52,7 @@ const onSiteNovel = (await getLibrary()).find(book => book.slug === novel.slug);
         <div class="external-novel-actions">
           {onSiteNovel && <a class="button" href={onSiteNovel.url}>Read on Hunmeng →</a>}
           <a class:list={['button', onSiteNovel && 'secondary']} href={novel.sourceUrl} target="_blank" rel="noopener noreferrer">Read on {novel.sourceName} ↗</a>
-          <a class="button secondary" href={novel.originalUrl} target="_blank" rel="noopener noreferrer">Chinese original ↗</a>
+          {novel.originalUrl && <a class="button secondary" href={novel.originalUrl} target="_blank" rel="noopener noreferrer">Chinese original ↗</a>}
         </div>
         <p class="fine">{onSiteNovel ? 'Authorized translated chapters are available in the Hunmeng reader. External reading sources remain linked for attribution.' : 'These links open third-party websites. Hunmeng does not host or translate chapters of this work while publication rights remain unverified.'}</p>
       </div>

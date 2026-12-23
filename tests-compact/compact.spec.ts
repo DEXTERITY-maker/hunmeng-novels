@@ -67,3 +67,44 @@ test('one shared site header and theme tokens span public, account, studio, admi
   expect(bg).toBe('rgb(23, 27, 32)');
   await page.screenshot({path:testInfo.outputPath('hunmeng-compact-dark-catalog.png'),fullPage:true,animations:'disabled'});
 });
+
+test('shared header remains contrast-safe on home and catalog in all themes', async ({page}) => {
+  for (const width of [390,1280]) {
+    await page.setViewportSize({width,height:844});
+    for (const path of ['/', '/catalog/']) {
+      await page.goto(path);
+      for (const theme of ['system','light','dark','sepia']) {
+        await page.locator('html').evaluate((el,value)=>el.setAttribute('data-theme',value),theme);
+        const header = await page.locator('.site-header').evaluate(el=>({
+          actual:getComputedStyle(el).backgroundColor,
+          theme:getComputedStyle(el).getPropertyValue('--hm-header').trim(),
+          brand:getComputedStyle(el.querySelector('.brand-title')!).color,
+          actions:[...el.querySelectorAll('.header-icon-button')].map(btn=>getComputedStyle(btn).color),
+        }));
+        const expected = header.theme === '#151a20' ? 'rgb(21, 26, 32)' : 'rgb(32, 40, 46)';
+        expect(header.actual, path+' '+theme+' '+width).toBe(expected);
+        expect(header.brand).toBe('rgb(244, 247, 248)');
+        expect(header.actions.length).toBeGreaterThan(0);
+        for (const color of header.actions) expect(color).toBe('rgb(227, 233, 238)');
+      }
+    }
+  }
+});
+
+test('ten curated modern novel references link out and never present local chapters', async ({page})=>{
+  const {externalNovels}=await import('../src/data/external-novels');
+  const added=externalNovels.filter(n=>n.addedAt==='2026-12-23');
+  expect(added).toHaveLength(10);
+  expect(new Set(externalNovels.map(n=>n.externalId)).size).toBe(externalNovels.length);
+  for (const novel of added) {
+    await page.goto('/sources/'+novel.slug+'/');
+    await expect(page.getByRole('heading',{level:1})).toHaveText(novel.title);
+    await expect(page.locator('.external-novel-author')).toContainText(novel.author);
+    await expect(page.getByRole('link',{name:'Read on WTR-Lab'})).toHaveAttribute('href',novel.sourceUrl);
+    const original=page.getByRole('link',{name:'Chinese original'});
+    if (novel.originalUrl) await expect(original).toHaveAttribute('href',novel.originalUrl);
+    else await expect(original).toHaveCount(0);
+    await expect(page.locator('.external-novel-copy')).toContainText('publication rights remain unverified');
+    await expect(page.locator('.chapter-list, [data-continue]')).toHaveCount(0);
+  }
+});
