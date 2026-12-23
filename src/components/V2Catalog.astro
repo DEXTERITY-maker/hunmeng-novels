@@ -19,6 +19,7 @@ const externalCount = catalogItems.length - publishedCount;
 
 interface Props { launched?: boolean }
 const { launched = false } = Astro.props;
+const compact = launched && import.meta.env.HUNMENG_COMPACT_DESIGN === '1';
 const catalogPath = launched ? '/catalog/' : '/v2/catalog/';
 const homePath = launched ? '/' : '/v2/';
 ---
@@ -33,9 +34,9 @@ const homePath = launched ? '/' : '/v2/';
     </nav>
     <header class="v2-catalog-hero" aria-labelledby="v2-catalog-title">
       <div class="v2-catalog-intro">
-        <p class="v2-catalog-kicker">THE READING ROOM · DISCOVERY</p>
-        <h1 id="v2-catalog-title">Find a story worth <em>staying for.</em></h1>
-        <p>Discover published books and explore clearly identified external references. Every chapter link leads to an existing reading page.</p>
+        {!compact && <p class="v2-catalog-kicker">THE READING ROOM · DISCOVERY</p>}
+        <h1 id="v2-catalog-title">{compact ? "Novel Catalog" : <>Find a story worth <em>staying for.</em></>}</h1>
+        <p>{compact ? "Find a title, choose genres and narrow your search." : "Discover published books and explore clearly identified external references. Every chapter link leads to an existing reading page."}</p>
         <div class="v2-catalog-metrics"><span><strong>{publishedCount}</strong> published books</span><span><strong>{externalCount}</strong> external references</span></div>
       </div>
       <div class="v2-catalog-hero-actions">

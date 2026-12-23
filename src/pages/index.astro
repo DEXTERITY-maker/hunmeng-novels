@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import V2Home from '../components/V2Home.astro';
+import CompactHome from '../components/CompactHome.astro';
 import Icon from '../components/Icon.astro';
 
 import MotionNovelGrid from '../components/MotionNovelGrid';
@@ -14,6 +15,7 @@ import { visibleExternalNovels } from '../lib/external-catalog';
 import { externalNovelUrl } from '../data/external-novels';
 
 const launched = import.meta.env.HUNMENG_V2_PUBLIC === '1';
+const compact = launched && import.meta.env.HUNMENG_COMPACT_DESIGN === '1';
 const novels = await getLibrary();
 const unpublishedExternalNovels = visibleExternalNovels.filter(
   source => !novels.some(novel => novel.slug === source.slug));
@@ -44,7 +46,7 @@ const animatedNovels = newNovels.map((n) => ({
   title={launched ? "Hunmeng 2.0 — A thousand worlds, one reading room" : "Web novels: new stories and latest chapters"}
   description={launched ? "Explore published web novels, curated stories and a comfortable reading experience in Hunmeng 2.0." : "Hunmeng — read web novels in English. Discover new stories, fresh chapters, and a comfortable reading experience."}
 >
-  {launched && <V2Home launched />}
+  {compact ? <CompactHome /> : launched && <V2Home launched />}
   {!launched && (
   <main id="main" class="page-shell home-page">
     <section class="home-hero" aria-labelledby="home-title">

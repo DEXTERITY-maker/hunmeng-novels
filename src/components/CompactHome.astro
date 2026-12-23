@@ -1,0 +1,67 @@
+---
+import ContinueReading from './ContinueReading.astro';
+import { getLibrary, chapterCount, dateLabel } from '../lib/content';
+import { getLatestChapters } from '../lib/updates';
+import { getNews, newsUrl, newsCover } from '../lib/news';
+import { getTaxonomy } from '../lib/taxonomy';
+import { unpublishedExternalEntries } from '../lib/external-catalog';
+const novels = await getLibrary();
+const featured = novels[0];
+const selection = [...novels].sort((a,b) => (b.addedAt ?? b.updatedAt).localeCompare(a.addedAt ?? a.updatedAt)).slice(0,6);
+const updates = getLatestChapters(novels).slice(0,4);
+const news = (await getNews()).slice(0,3);
+const external = unpublishedExternalEntries(novels.map(n=>n.slug));
+const genres = getTaxonomy([...novels,...external]).genres.filter(g=>g.count>0);
+const total = novels.reduce((n,book)=>n+book.chapterCount,0);
+const collections = [
+  { title: 'Fantasy & Wonder', genre: 'Fantasy', art: '/images/editorial/collection-fantasy.webp' },
+  { title: 'Mystery & Intrigue', genre: 'Mystery', art: '/images/editorial/collection-mystery.webp' },
+  { title: 'Worlds of Tomorrow', genre: 'Science Fiction', art: '/images/editorial/collection-future.webp' },
+];
+---
+<main id="main" class="page-shell v2-home compact-home">
+  <section class="compact-panel compact-intro" aria-labelledby="compact-home-title">
+    <div class="compact-intro-copy">
+      <h1 id="compact-home-title">Find your next novel</h1>
+      <p>Discover stories, follow new chapters, and return to your personal library.</p>
+      <form class="compact-search" role="search" aria-label="Search novels" action="/catalog/" method="get">
+        <label class="sr-only" for="compact-home-search">Search books, authors or topics</label>
+        <input id="compact-home-search" name="search" type="search" placeholder="Search books, authors or topics" required autocomplete="off" />
+        <button class="button" type="submit">Search</button>
+      </form>
+      <div class="compact-stats"><span><strong>{novels.length}</strong> published books</span><span><strong>{total}</strong> chapters</span><a href="/catalog/">Browse catalog</a></div>
+    </div>
+    {featured && <article class="compact-feature" aria-label="Featured book">
+      <a href={featured.url} aria-label={'Explore ' + featured.title}><img src={featured.cover} alt="" width="104" height="149" loading="eager" /></a>
+      <div><p class="compact-feature-label">Featured book</p><h2><a href={featured.url}>{featured.title}</a></h2><p>{featured.author} · {chapterCount(featured.chapterCount)}</p>
+      <a class="button" href={featured.firstUrl}>Start reading</a></div>
+    </article>}
+  </section>
+  <ContinueReading />
+  <section class="compact-panel compact-section" aria-labelledby="compact-genres-title">
+    <div class="compact-section-heading"><h2 id="compact-genres-title">Explore by genre</h2><a href="/genres/">All genres</a></div>
+    <div class="compact-genre-list">{genres.map(g=><a href={'/catalog/?genre='+encodeURIComponent(g.label)}>{g.label} <small>{g.count}</small></a>)}</div>
+  </section>
+  <section class="compact-panel compact-section" aria-labelledby="compact-picks-title">
+    <div class="compact-section-heading"><h2 id="compact-picks-title">Editors’ Picks</h2><a href="/catalog/">View all books</a></div>
+    {selection.length ? <div class="compact-shelf">{selection.map(n=><article class="compact-book">
+      <a href={n.url} aria-label={'View '+n.title}><img src={n.cover} alt="" width="240" height="350" loading="lazy" decoding="async" /></a>
+      <h3><a href={n.url}>{n.title}</a></h3><p>{n.author}</p><p>{chapterCount(n.chapterCount)} · {n.originalStatus}</p>
+    </article>)}</div> : <p class="compact-empty">Newly published novels will appear here.</p>}
+  </section>
+  <div class="compact-columns">
+    <section class="compact-panel compact-section" aria-labelledby="compact-updates-title">
+      <div class="compact-section-heading"><h2 id="compact-updates-title">Latest Chapters</h2><a href="/updates/">All updates</a></div>
+      {updates.length ? <ul class="compact-list">{updates.map(ch=><li><a href={ch.url}><img src={ch.cover} alt="" width="40" height="58" loading="lazy" decoding="async" /><span><strong>{ch.novel}</strong><small>Chapter {ch.number} · {ch.title}</small></span><time datetime={ch.date}>{dateLabel(ch.date)}</time></a></li>)}</ul> : <p class="compact-empty">No new chapters yet.</p>}
+    </section>
+    <section class="compact-panel compact-section" aria-labelledby="compact-news-title">
+      <div class="compact-section-heading"><h2 id="compact-news-title">News &amp; Resources</h2><a href="/news/">All news</a></div>
+      <ul class="compact-list">{news.map(post=><li><a href={newsUrl(post.id)}><img src={newsCover(post,novels).src} alt="" width="40" height="58" loading="lazy" decoding="async" /><span><strong>{post.data.title}</strong><small>{dateLabel(post.data.publishedAt)}</small></span></a></li>)}<li><a href="/studio/"><span><strong>Writing Studio</strong><small>Write and organize your private drafts</small></span></a></li><li><a href="/library/"><span><strong>My Library</strong><small>Manage your shelves and reading progress</small></span></a></li></ul>
+    </section>
+  </div>
+  <section id="v3-collections" class="compact-panel compact-section" aria-labelledby="compact-collections-title">
+    <div class="compact-section-heading"><h2 id="compact-collections-title">Curated Collections</h2><a href="/genres/">Explore all</a></div>
+    <div class="compact-collections">{collections.map(c=><a href={'/catalog/?genre='+encodeURIComponent(c.genre)}><img src={c.art} alt="" width="960" height="720" loading="lazy" decoding="async" /><strong>{c.title}</strong></a>)}</div>
+  </section>
+  {external.length > 0 && <section class="compact-panel compact-section" aria-labelledby="compact-external-title"><div class="compact-section-heading"><h2 id="compact-external-title">External references</h2><a href="/catalog/">Catalog</a></div><ul class="compact-list">{external.slice(0,3).map(n=><li><a href={n.url}><img src={n.cover} alt="" width="40" height="58" loading="lazy" decoding="async" /><span><strong>{n.title}</strong><small>{n.sourceName} · Chapters hosted elsewhere</small></span></a></li>)}</ul></section>}
+</main>

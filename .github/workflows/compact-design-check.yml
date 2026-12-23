@@ -1,0 +1,43 @@
+name: Compact design candidate checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests-compact/**'
+      - 'playwright.compact.config.ts'
+      - '.github/workflows/compact-design-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    env:
+      HUNMENG_V2_PUBLIC: '1'
+      HUNMENG_COMPACT_DESIGN: '1'
+      SITE_URL: https://hunmeng-novel.ru
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:demo
+      - run: npx playwright test --config playwright.compact.config.ts --project=desktop
+      - name: Save actual browser previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunmeng-compact-preview
+          path: test-results/**/hunmeng-compact-*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Validate production output without demo content
+        run: |
+          rm -rf .astro dist node_modules/.astro
+          npm run build
+          test ! -e dist/novel/khranitel-mayaka
+          grep -q 'hm-compact' dist/index.html
+          grep -q 'hm-compact' dist/catalog/index.html
