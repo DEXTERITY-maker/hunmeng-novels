@@ -75,3 +75,32 @@ test('unused taxonomy choices give a truthful empty result', async ({ page }) =>
   await expect(page.locator('#catalog-empty')).toBeVisible();
   await expect(page.locator('#result-count')).toHaveText('Novels found: 0');
 });
+
+test('tag picker defaults to populated tags, preserves selected unused tags and resets availability', async ({ page }) => {
+  for (const route of ['/catalog/', '/v2/catalog/']) {
+    await page.goto(route);
+    await openTags(page);
+    const availability = page.locator('#catalog-tag-availability');
+    const unused = page.locator('[data-tag-label="System"]');
+    await expect(availability).toHaveValue('available');
+    await expect(page.locator('[data-tag-count="0"]:visible')).toHaveCount(0);
+    await expect(page.locator('[data-tag-count]:visible')).toHaveCount(6);
+    await page.locator('#catalog-tag-search').fill('system');
+    await expect(page.locator('#tag-picker-empty')).toBeVisible();
+    await availability.selectOption('all');
+    await expect(unused).toBeVisible();
+    await unused.locator('input[name=include]').check();
+    await expect(page.locator('#catalog-empty')).toBeVisible();
+    await availability.selectOption('available');
+    await expect(unused).toBeVisible();
+    await page.reload();
+    await openTags(page);
+    await expect(availability).toHaveValue('available');
+    await expect(unused.locator('input[name=include]')).toBeChecked();
+    await expect(unused).toBeVisible();
+    await page.getByRole('button', { name: 'Reset filters' }).click();
+    await expect(page.locator('#result-count')).toHaveText('Novels found: 2');
+    await expect(unused).toBeHidden();
+    await expect(page.locator('[data-tag-count="0"]:visible')).toHaveCount(0);
+  }
+});
