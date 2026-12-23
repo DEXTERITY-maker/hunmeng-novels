@@ -23,6 +23,8 @@ html[data-theme="sepia"] {
 }
 html:has(body.hm-compact:not(.reader-page)) { background:var(--hm-bg); scroll-padding-top:82px; }
 body.hm-compact:not(.reader-page) { background:var(--hm-bg);color:var(--hm-ink);font-family:'Manrope Variable',system-ui,sans-serif; }
+/* Beat the earlier editorial dark-mode body selector without altering themes. */
+html body.hm-compact.hm-editorial-site:not(.reader-page) { background:var(--hm-bg);color:var(--hm-ink); }
 body.hm-compact:not(.reader-page),body.hm-compact:not(.reader-page) main {
   --bg:var(--hm-bg);--surface:var(--hm-card);--line:var(--hm-edge);--ink:var(--hm-ink);
   --muted:var(--hm-muted);--accent:var(--hm-accent);--soft:var(--hm-soft);

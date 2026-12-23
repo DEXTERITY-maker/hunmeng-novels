@@ -7,7 +7,7 @@ cover: "/images/hunmeng-emblem.png"
 coverAlt: "Hunmeng emblem"
 coverFit: emblem
 ---
-The compact Hunmeng design is a prepared release candidate.
+The compact Hunmeng design brings books, search and reading closer to the first screen.
 
 ### What's new
 
